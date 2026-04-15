@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOL — Purchase Requisition Process Flow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --magenta: #D50057;
+    --magenta-dark: #9e0040;
+    --magenta-light: #fce4ef;
+    --navy: #0d1b2a;
+    --navy-mid: #1e2f44;
+    --blue-lane: #0f2744;
+    --blue-step: #162d4a;
+    --blue-border: #2563eb;
+    --blue-text: #93c5fd;
+    --red-lane: #2a1010;
+    --red-step: #3a1515;
+    --red-border: #dc2626;
+    --red-text: #fca5a5;
+    --purple-step: #1e1535;
+    --purple-border: #7c3aed;
+    --purple-text: #ddd6fe;
+    --amber-step: #2a1a08;
+    --amber-border: #b45309;
+    --amber-text: #fde68a;
+    --amos-bg: #0d2a1a;
+    --amos-text: #6ee7b7;
+    --amos-border: #065f46;
+    --sap-bg: #0d1a3a;
+    --sap-text: #93c5fd;
+    --sap-border: #1e3a8a;
+    --excel-bg: #0d2010;
+    --excel-text: #86efac;
+    --excel-border: #14532d;
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #f7f8fa;
+    --text: #111827;
+    --text-2: #374151;
+    --text-3: #6b7280;
+    --border: #e5e7eb;
+    --border2: #d1d5db;
+    --success-bg: #ecfdf5;
+    --success-text: #065f46;
+    --warn-bg: #fffbeb;
+    --warn-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --info-bg: #eff6ff;
+    --info-text: #1e40af;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .page { max-width: 1320px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 24px 32px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-left h1 { font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .header-left p { font-size: 13px; color: #93a8c0; }
+  .header-badge {
+    background: var(--magenta);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 16px;
+    align-items: center;
+  }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); }
+  .leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .leg-sep { width: 1px; height: 16px; background: var(--border); }
+
+  /* BOARD */
+  .board-wrap { overflow-x: auto; }
+  .board {
+    display: grid;
+    grid-template-columns: 90px repeat(9, 1fr);
+    gap: 5px;
+    min-width: 900px;
+  }
+  .board-section { display: contents; }
+
+  /* System bar */
+  .sys-empty { grid-column: 1; }
+  .sys-badge {
+    border-radius: 7px; text-align: center;
+    font-size: 10px; font-weight: 500; padding: 5px 4px;
+    border: 1px solid; line-height: 1.3;
+  }
+  .sys-time { font-size: 9px; opacity: 0.65; margin-top: 1px; }
+  .sys-badge.amos { background: var(--amos-bg); color: var(--amos-text); border-color: var(--amos-border); }
+  .sys-badge.sap  { background: var(--sap-bg);  color: var(--sap-text);  border-color: var(--sap-border); }
+  .sys-badge.xl   { background: var(--excel-bg); color: var(--excel-text); border-color: var(--excel-border); }
+
+  /* Lane label */
+  .lane-label {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; font-size: 11px; font-weight: 600;
+    padding: 8px 4px; text-align: center; min-height: 78px;
+    letter-spacing: 0.2px;
+  }
+  .lane-label.mp  { background: var(--blue-lane); color: var(--blue-text); }
+  .lane-label.pu  { background: var(--red-lane);  color: var(--red-text); }
+  .lane-label.err { background: #1e1208; color: #fbbf24; }
+
+  /* Steps */
+  .step {
+    border-radius: 9px; padding: 9px 8px;
+    border: 1px solid; min-height: 78px;
+    display: flex; flex-direction: column; justify-content: center;
+    cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+    position: relative;
+  }
+  .step:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+  .step.empty { background: transparent !important; border-color: transparent !important; cursor: default; min-height: 78px; }
+  .step.empty:hover { transform: none; box-shadow: none; }
+  .step-num { font-size: 9px; font-weight: 600; margin-bottom: 3px; opacity: 0.55; font-family: 'DM Mono', monospace; }
+  .step-title { font-size: 11px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; }
+  .step-sub { font-size: 9.5px; line-height: 1.35; opacity: 0.75; }
+  .step.mp  { background: var(--blue-step);   border-color: var(--blue-border);   color: var(--blue-text); }
+  .step.pu  { background: var(--red-step);    border-color: var(--red-border);    color: var(--red-text); }
+  .step.sh  { background: var(--purple-step); border-color: var(--purple-border); color: var(--purple-text); }
+  .step.err { background: var(--amber-step);  border-color: var(--amber-border);  color: var(--amber-text); }
+  .step.active { outline: 2px solid var(--magenta); outline-offset: 2px; }
+
+  /* Spacer rows */
+  .gap-row { grid-column: 1 / -1; height: 6px; }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    display: none; margin-top: 14px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 18px 22px;
+    border-left: 4px solid var(--magenta);
+  }
+  .detail-panel.open { display: block; animation: fadeIn 0.15s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .detail-header h3 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .close-btn {
+    background: none; border: 1px solid var(--border2); border-radius: 6px;
+    font-size: 12px; color: var(--text-3); cursor: pointer; padding: 3px 10px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .close-btn:hover { background: var(--surface2); }
+  .detail-body p { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-bottom: 8px; }
+  .detail-body ul { padding-left: 18px; margin-bottom: 8px; }
+  .detail-body li { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-bottom: 3px; }
+  .detail-body b { font-weight: 600; color: var(--text); }
+  .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; margin: 2px 3px 2px 0; }
+  .tag.warn  { background: #fef3c7; color: #92400e; }
+  .tag.ok    { background: #d1fae5; color: #065f46; }
+  .tag.open  { background: #dbeafe; color: #1e40af; }
+  .tag.alert { background: #fee2e2; color: #991b1b; }
+
+  /* SECTION HEADERS */
+  .section-head {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin: 24px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* STICKIES */
+  .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .sticky {
+    border-radius: 10px; padding: 11px 13px; font-size: 12px; line-height: 1.55;
+    border-left: 3px solid;
+  }
+  .sticky-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; opacity: 0.7; }
+  .sticky.q    { background: var(--warn-bg);   border-color: #d97706; color: var(--text-2); }
+  .sticky.imp  { background: var(--success-bg); border-color: #059669; color: var(--text-2); }
+  .sticky.warn { background: var(--danger-bg);  border-color: #dc2626; color: var(--text-2); }
+  .sticky.info { background: var(--info-bg);    border-color: #2563eb; color: var(--text-2); }
+
+  /* GLOSSARY */
+  .glossary {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px;
+  }
+  .gloss-section-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--magenta); margin: 14px 0 8px;
+  }
+  .gloss-section-label:first-child { margin-top: 0; }
+  .gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; }
+  .gloss-item { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .gloss-abbr { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 12px; color: var(--magenta); min-width: 52px; flex-shrink: 0; }
+  .gloss-full { font-weight: 600; font-size: 12px; color: var(--text); margin-right: 4px; }
+  .gloss-def { font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+  /* FLOW CHAIN */
+  .chain {
+    display: flex; align-items: center; gap: 0;
+    background: var(--navy); border-radius: 10px; padding: 14px 20px;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 4px;
+  }
+  .chain-step {
+    background: var(--navy-mid); border: 1px solid #2a3f5a;
+    border-radius: 7px; padding: 6px 12px; font-size: 12px;
+    color: #c8d8ec; font-weight: 500;
+  }
+  .chain-step b { color: #fff; }
+  .chain-step small { display: block; font-size: 10px; color: #6b8aaa; font-weight: 400; margin-top: 1px; }
+  .chain-arrow { color: var(--magenta); font-size: 16px; font-weight: 700; padding: 0 4px; }
+  .chain-corrected { font-size: 10px; color: #f59e0b; background: rgba(245,158,11,0.12); padding: 3px 8px; border-radius: 5px; margin-left: 8px; border: 1px solid rgba(245,158,11,0.3); }
+
+  /* VOL BAR */
+  .vol-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 11px; color: var(--text-3); }
+  .vol-bar { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .vol-fill { height: 100%; border-radius: 3px; }
+
+  /* PRINT */
+  @media print {
+    body { background: #fff; }
+    .step:hover { transform: none; box-shadow: none; }
+    .detail-panel { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Purchase Requisition — End-to-End Process Flow</h1>
+      <p>GOL Linhas Aéreas &nbsp;·&nbsp; Lumina Transformation Project &nbsp;·&nbsp; Shadowing session April 13, 2026 &nbsp;·&nbsp; F&amp;P: Elena Saldaña Quintans, Maggie Carmona</p>
+    </div>
+    <div class="header-badge">Flury &amp; Partner</div>
+  </div>
+
+  <!-- Corrected chain -->
+  <div class="chain">
+    <div class="chain-step"><b>SB</b><small>AMOS 2015</small></div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step"><b>B-order</b><small>AMOS (auto)</small></div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step"><b>RC</b><small>SAP HANA</small></div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step"><b>Cost approval</b><small>SAP</small></div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step"><b>RFQ</b><small>Purchasing</small></div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-step"><b>PO</b><small>SAP</small></div>
+    <div class="chain-corrected">Corrected sequence: B-order before PO</div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#162d4a;border:1px solid #2563eb"></div>Material planning</div>
+    <div class="leg"><div class="leg-dot" style="background:#3a1515;border:1px solid #dc2626"></div>Purchasing</div>
+    <div class="leg"><div class="leg-dot" style="background:#1e1535;border:1px solid #7c3aed"></div>Shared / system</div>
+    <div class="leg"><div class="leg-dot" style="background:#2a1a08;border:1px solid #b45309"></div>Error / rework</div>
+    <div class="leg-sep"></div>
+    <div class="leg" style="margin-left:auto;font-size:11px;color:#9ca3af">Click any step for details</div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board">
+
+      <!-- System bar -->
+      <div class="sys-empty"></div>
+      <div class="sys-badge xl">Excel / BI<div class="sys-time">Daily review</div></div>
+      <div class="sys-badge amos">AMOS 2015<div class="sys-time">Daily</div></div>
+      <div class="sys-badge amos">AMOS<div class="sys-time">Automatic</div></div>
+      <div class="sys-badge amos">AMOS<div class="sys-time">Automatic</div></div>
+      <div class="sys-badge sap">SAP HANA<div class="sys-time">~5 min</div></div>
+      <div class="sys-badge sap">SAP<div class="sys-time">1–7 days</div></div>
+      <div class="sys-badge sap">SAP<div class="sys-time">1 day</div></div>
+      <div class="sys-badge sap">SAP<div class="sys-time">1 day</div></div>
+      <div class="sys-badge xl">AMOS + Excel<div class="sys-time">Vendor LT</div></div>
+
+      <!-- MP lane -->
+      <div class="lane-label mp">Material<br>Planning</div>
+      <div class="step mp" onclick="show(1)" id="s1"><div class="step-num">01</div><div class="step-title">Evaluate purchasing needs</div><div class="step-sub">Forecast, ABC, stock levels</div></div>
+      <div class="step mp" onclick="show(2)" id="s2"><div class="step-num">02</div><div class="step-title">Create SB in AMOS 2015</div><div class="step-sub">Assign buyer, qty, target date</div></div>
+      <div class="step mp" onclick="show(3)" id="s3"><div class="step-num">03</div><div class="step-title">SB auto-generated</div><div class="step-sub">Requisição created in AMOS</div></div>
+      <div class="step mp" onclick="show(4)" id="s4"><div class="step-num">04</div><div class="step-title">B-order auto-created</div><div class="step-sub">AMOS registers the order</div></div>
+      <div class="step sh" onclick="show(5)" id="s5"><div class="step-num">05</div><div class="step-title">SAP RC created</div><div class="step-sub">SB migrates to SAP HANA</div></div>
+      <div class="step mp" onclick="show(6)" id="s6"><div class="step-num">06</div><div class="step-title">SAP cost approval</div><div class="step-sub">Osvaldo → mgmt escalation</div></div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step mp" onclick="show(9)" id="s9"><div class="step-num">09</div><div class="step-title">Order follow-up</div><div class="step-sub">Ediland cross-refs daily</div></div>
+
+      <!-- Purchasing lane -->
+      <div class="lane-label pu">Purchasing</div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step empty"></div>
+      <div class="step pu" onclick="show(7)" id="s7"><div class="step-num">07</div><div class="step-title">RFQ — market research</div><div class="step-sub">Price, MOQ, contracts</div></div>
+      <div class="step pu" onclick="show(8)" id="s8"><div class="step-num">08</div><div class="step-title">Raise PO in SAP</div><div class="step-sub">Qty must match SB exactly</div></div>
+      <div class="step empty"></div>
+
+      <!-- Error lane -->
+      <div class="lane-label err">Errors &amp;<br>Rework</div>
+      <div class="step empty"></div>
+      <div class="step err" onclick="show('e1')" id="se1"><div class="step-num">ERR</div><div class="step-title">Retroactive date</div><div class="step-sub">Past date → migration fails</div></div>
+      <div class="step err" onclick="show('e2')" id="se2"><div class="step-num">ERR</div><div class="step-title">Error 99 / block</div><div class="step-sub">PN not registered in SAP</div></div>
+      <div class="step empty"></div>
+      <div class="step err" onclick="show('e3')" id="se3"><div class="step-num">ERR</div><div class="step-title">495 open backlog</div><div class="step-sub">Accumulated failures</div></div>
+      <div class="step empty"></div>
+      <div class="step err" onclick="show('e4')" id="se4"><div class="step-num">ERR</div><div class="step-title">Price divergence</div><div class="step-sub">Market ≠ price book ref</div></div>
+      <div class="step err" onclick="show('e5')" id="se5"><div class="step-num">ERR</div><div class="step-title">MOQ mismatch</div><div class="step-sub">New SB required</div></div>
+      <div class="step empty"></div>
+
+    </div>
+  </div>
+
+  <!-- Detail panel -->
+  <div class="detail-panel" id="detail">
+    <div class="detail-header">
+      <h3 id="d-title"></h3>
+      <button class="close-btn" onclick="closePanel()">✕ close</button>
+    </div>
+    <div class="detail-body" id="d-body"></div>
+  </div>
+
+  <!-- Open questions -->
+  <div class="section-head">Open questions &amp; improvements (from Miro board)</div>
+  <div class="sticky-grid">
+    <div class="sticky q"><div class="sticky-label">Open question</div>Could MP approve automatically if cost is within X% of predicted value, removing Iure's approval below a threshold?</div>
+    <div class="sticky q"><div class="sticky-label">Open question</div>Would pre-approved suppliers + PNs allow bypassing the approval step below a certain value?</div>
+    <div class="sticky warn"><div class="sticky-label">Pain point</div>No automated cancellation alert since Ariba was replaced. Buyers must manually notify planners via Teams or email.</div>
+    <div class="sticky warn"><div class="sticky-label">Pain point</div>MOQ data not in AMOS for most PNs. Only ~1,200 contracted PNs have reference data — rest discovered during RFQ.</div>
+    <div class="sticky warn"><div class="sticky-label">Pain point</div>495 open migration errors (Apr 2026). AMOS vendor has not returned root cause for all items.</div>
+    <div class="sticky imp"><div class="sticky-label">Improvement</div>Add SAP PN existence check in AMOS 2015 before SB submission — surface Error 99 at planning stage, not after migration.</div>
+    <div class="sticky imp"><div class="sticky-label">Improvement</div>Allow buyers to round qty to nearest MOQ packaging unit (policy review) to eliminate most rework cycles.</div>
+    <div class="sticky info"><div class="sticky-label">In progress</div>AHP rollout: migrating rotable/repairable rodízio from Excel into AMOS Advanced Hardware Proposal.</div>
+    <div class="sticky info"><div class="sticky-label">In progress</div>Force-task to clear 2025 migration backlog. A330 onboarding inflated error volumes significantly.</div>
+  </div>
+
+  <!-- Glossary -->
+  <div class="section-head">Abbreviations &amp; terms explained</div>
+  <div class="glossary">
+
+    <div class="gloss-section-label">Documents &amp; order types</div>
+    <div class="gloss-grid">
+      <div class="gloss-item"><span class="gloss-abbr">SB</span><span><span class="gloss-full">Solicitação de Bem</span><span class="gloss-def">— internal purchase request created by Material Planning in AMOS 2015. Kicks off the whole process.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">RC</span><span><span class="gloss-full">Requisição de Compra</span><span class="gloss-def">— the SB after it migrates into SAP and becomes a formal SAP purchase requisition.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">PO</span><span><span class="gloss-full">Purchase Order</span><span class="gloss-def">— the actual order raised by the buyer in SAP once the RC is approved. Must match SB quantity exactly.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">B-order</span><span><span class="gloss-full">AMOS order record</span><span class="gloss-def">— auto-created in AMOS after SB submission, before the PO. Lets MP track the pending order inside AMOS.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">RFQ</span><span><span class="gloss-full">Request for Quotation</span><span class="gloss-def">— purchasing's market research step to get pricing and availability before raising the PO.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">OS</span><span><span class="gloss-full">Ordem de Serviço</span><span class="gloss-def">— shop/work order. Used in rotable/repairable cost calculations (cost per OS).</span></span></div>
+    </div>
+
+    <div class="gloss-section-label">Systems</div>
+    <div class="gloss-grid">
+      <div class="gloss-item"><span class="gloss-abbr">AMOS</span><span><span class="gloss-full">Aviation Maintenance &amp; Operations Software</span><span class="gloss-def">— the MRO system where material planning lives. Screens 204 (AHP) and 2015 are key.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">SAP</span><span><span class="gloss-full">Systems, Applications &amp; Products</span><span class="gloss-def">— the ERP. GOL uses SAP HANA. RCs, POs and approval workflows live here.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">AHP</span><span><span class="gloss-full">Advanced Hardware Proposal</span><span class="gloss-def">— AMOS screen 204. Used for consumption forecasting and demand evaluation for consumables.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">BI</span><span><span class="gloss-full">Business Intelligence</span><span class="gloss-def">— reporting layer used instead of running heavy AMOS 204 queries directly. Less resource-intensive.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Ariba</span><span><span class="gloss-full">SAP Ariba</span><span class="gloss-def">— previous procurement system that sent automatic cancellation email notifications. No longer in use at GOL.</span></span></div>
+    </div>
+
+    <div class="gloss-section-label">Planning &amp; stock concepts</div>
+    <div class="gloss-grid">
+      <div class="gloss-item"><span class="gloss-abbr">ABC</span><span><span class="gloss-full">Inventory classification</span><span class="gloss-def">— A = highest value/criticality, C = lowest. Drives stock policy and reorder frequency.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">MGQ</span><span><span class="gloss-full">Minimum guaranteed quantity</span><span class="gloss-def">— minimum stock level to maintain for a given part at a given base.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">RFQ (stock)</span><span><span class="gloss-full">Reorder point</span><span class="gloss-def">— the stock level at which a new SB should be triggered. Note: same acronym, different meaning from purchasing RFQ.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">MOQ</span><span><span class="gloss-full">Minimum Order Quantity</span><span class="gloss-def">— smallest amount a supplier will sell (e.g. sold in boxes of 86). Major rework driver when not in AMOS.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">TAT</span><span><span class="gloss-full">Turn-Around Time</span><span class="gloss-def">— repair turnaround time. Used to calculate the financial cost of having a rotable out of service.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">NCM</span><span><span class="gloss-full">Nomenclatura Comum do Mercosul</span><span class="gloss-def">— Brazilian customs/fiscal classification code. Required for SAP PN master data. Missing NCM = Error 99.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">PN</span><span><span class="gloss-full">Part Number</span><span class="gloss-def">— unique identifier for a component or spare part. Must be registered in both AMOS and SAP.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">AOG</span><span><span class="gloss-full">Aircraft on Ground</span><span class="gloss-def">— highest-priority situation: aircraft grounded waiting for a part. SLA = 7 days (vs 1 day standard).</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">LT</span><span><span class="gloss-full">Lead Time</span><span class="gloss-def">— vendor delivery time from order confirmation to receipt at GOL.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Rodízio</span><span><span class="gloss-full">Rotable turnover</span><span class="gloss-def">— calculated from RFQ (reorder point) and scrap rate. Determines how many rotable units must circulate.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Dotação</span><span><span class="gloss-full">Fleet allocation</span><span class="gloss-def">— the formal fleet assignment for a rotable. Rodízio is calculated with and without dotação.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">MP</span><span><span class="gloss-full">Material Planning</span><span class="gloss-def">— the team responsible for evaluating demand and creating SBs. Led by Osvaldo; Igor and Eduarda are key members.</span></span></div>
+    </div>
+
+    <div class="gloss-section-label">People in this session</div>
+    <div class="gloss-grid">
+      <div class="gloss-item"><span class="gloss-abbr">Igor</span><span><span class="gloss-full">Igor Pinheiro Alves Pinto</span><span class="gloss-def">— Material Planning. Main presenter of the requisition process in this session.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Victor</span><span><span class="gloss-full">Vitor Augusto Alves Martins</span><span class="gloss-def">— Purchasing buyer. Responsible for wheels, brakes, and chemicals.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Eduarda</span><span><span class="gloss-full">Eduarda Lima Bispo</span><span class="gloss-def">— Material Planning. Tracks the SB migration backlog and Ediland's daily reports.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Ediland</span><span><span class="gloss-full">—</span><span class="gloss-def">Team member who runs the daily cross-reference of SBs vs SAP order tracking (ZTGL003).</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Osvaldo</span><span><span class="gloss-full">—</span><span class="gloss-def">Material Planning manager. First approver in the SAP RC cost approval chain.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Iure</span><span><span class="gloss-full">—</span><span class="gloss-def">Purchasing manager. Also the name of the AMOS submit button ("click Iure") — coincidence noted in session.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Elena</span><span><span class="gloss-full">Elena Saldaña Quintans</span><span class="gloss-def">— F&amp;P consultant leading the shadowing session.</span></span></div>
+      <div class="gloss-item"><span class="gloss-abbr">Maggie</span><span><span class="gloss-full">Maggie Carmona</span><span class="gloss-def">— F&amp;P consultant. Recorded and transcribed the session.</span></span></div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:24px;font-size:11px;color:#9ca3af;text-align:center">
+    Flury &amp; Partner · Lumina Transformation Project · GOL Linhas Aéreas · April 2026 · Internal use only
+  </div>
+
+</div>
+
+<script>
+const data = {
+  1:{title:"Step 01 — Evaluate purchasing needs",body:`<p>Material planning uses two evaluation methods depending on part type:</p><ul><li><b>Consumables:</b> AMOS screen 204 (AHP — Advanced Hardware Proposal). Reviews ABC classification, MGQ (minimum stock), RFQ reorder point, and open work orders for aircraft and workshops. Screen 204 is very heavy to run — the team uses a BI custom report for day-to-day review.</li><li><b>Rotable / repairable:</b> Separate Excel spreadsheet (currently being migrated into AHP). Calculates rodízio (turnover) from RFQ and scrap rate. Includes TAT cost and OS cost per unit. Evaluated with and without fleet allocation (dotação).</li></ul><div class="vol-row"><span style="min-width:140px">Monthly SB volume</span><div class="vol-bar"><div class="vol-fill" style="width:70%;background:#2563eb"></div></div><span>~1,000–1,200 lines</span></div>`},
+  2:{title:"Step 02 — Create SB in AMOS 2015",body:`<p>Planner opens AMOS screen 2015 (Procurement Management) and fills in the requisição de compra:</p><ul><li><b>Buyer assignment:</b> Manual — the planner must know which buyer is responsible for the part category (e.g., Victor = wheels, brakes, chemicals). No system-driven routing validation exists.</li><li><b>Key fields:</b> PN (part number), target date (drives priority), quantity, unit value estimate, delivery base, project code (e.g. "Rodízio" for rotable reorder).</li><li><b>Priority rules:</b> Priority 1 (AOG) = up to 10 days · Priority 3 (Urgent) = up to 59 days · Priority 4 (Routine) = above 59 days.</li><li><b>Bulk import:</b> For many PNs, planner uses an import template. Max ~20 lines per batch recommended — limits rework scope if one PN has an error.</li><li><b>Plan references:</b> Plan 01 = stock replenishment · Plan 02 = forecast-driven order.</li></ul><p>After completing fields, planner clicks <b>"Iure"</b> (the submit button in AMOS) to trigger migration.</p><span class="tag warn">Manual buyer assignment — no routing validation</span>`},
+  3:{title:"Step 03 — SB auto-generated in AMOS",body:`<p>Once saved and submitted, AMOS automatically creates the SB (requisição de compra). The SB is immediately visible in the AMOS–SAP interface cross-reference report.</p><p><b>Important clarification:</b> SBs always appear in the interface report — even those that later fail to become RCs. "Migration failure" means the SB arrived at the SAP interface but was blocked before converting to an RC, not that it disappeared entirely.</p><span class="tag ok">Fully automatic</span>`},
+  4:{title:"Step 04 — B-order auto-created in AMOS (corrected position)",body:`<p>Once the SB is submitted, AMOS automatically creates a <b>B-order</b>. This is AMOS's internal order tracking record — it registers on the material planning side that a purchase is in progress.</p><p><b>Corrected sequence:</b> The B-order is created in AMOS <em>before</em> the PO is raised in SAP, not after. The full chain is:</p><p style="font-family:DM Mono,monospace;font-size:12px;background:#f3f4f6;padding:8px 12px;border-radius:6px;color:#374151">SB (AMOS) → B-order (AMOS) → RC (SAP) → approval → PO (SAP)</p><p>This allows material planning to track the pending order inside AMOS even before purchasing has acted on it in SAP.</p><span class="tag ok">Fully automatic</span><span class="tag warn">Sequence corrected from previous version</span>`},
+  5:{title:"Step 05 — SAP RC created (migration)",body:`<p>The SB migrates from AMOS to SAP HANA and becomes an RC (Requisição de Compra in SAP). Migration is monitored via a SAP interface screen showing status "bloqueio interface AMOS" for blocked items.</p><ul><li>Ediland runs a daily cross-reference of SBs vs SAP order tracking using screen ZTGL003.</li><li><b>Error 99</b> = PN not registered in SAP — Engineering has not completed fiscal/technical master data (NCM code etc).</li><li>Other errors: retroactive dates entered by planner, PN exists in AMOS but missing in SAP (common during A330 onboarding), interaduaneira fiscal gaps.</li></ul><div class="vol-row"><span style="min-width:140px">Error 99 blocks/month</span><div class="vol-bar"><div class="vol-fill" style="width:42%;background:#b45309"></div></div><span>~50–100</span></div><div class="vol-row"><span style="min-width:140px">Open backlog (Apr 2026)</span><div class="vol-bar"><div class="vol-fill" style="width:90%;background:#dc2626"></div></div><span>495 items</span></div><span class="tag alert">Key operational pain point</span>`},
+  6:{title:"Step 06 — SAP cost approval",body:`<p>The RC goes through an approval hierarchy in SAP based on total value. Osvaldo (Material Planning manager) is first approver; higher values escalate to directors and C-level per the approval limits table visible on the Miro board.</p><ul><li>SLA: 1 day standard · 7 days AOG track.</li><li>Approval thresholds: Presidente, VP, Diretor, Gerente levels (exact values in Miro table).</li></ul><span class="tag open">Open: could pre-approved suppliers bypass this below a threshold?</span>`},
+  7:{title:"Step 07 — Purchasing RFQ",body:`<p>Victor (Purchasing) receives the approved RC and conducts market research (RFQ — Request for Quotation):</p><ul><li>If a <b>contract exists</b> (~1,200 PNs in AMOS price book): reference pricing and supplier already known — faster process.</li><li>If <b>no contract</b>: full market RFQ needed. Boeing frequently changes its MOQ based on own stock levels — this is only discoverable at this step.</li><li>MOQ and packaging unit data often not available in AMOS — meaning quantity mismatches are only discovered here, too late to avoid rework.</li></ul><span class="tag warn">MOQ information gap</span><span class="tag open">Improvement: load MOQ data into AMOS price book for all active PNs</span>`},
+  8:{title:"Step 08 — Raise PO in SAP",body:`<p>Purchasing raises the Purchase Order in SAP. <b>Critical constraint: the PO quantity must exactly match the SB quantity.</b> This is a policy — buyers currently have no autonomy to adjust quantities, even for MOQ rounding.</p><ul><li>If MOQ differs: buyer must cancel the RC line, notify the planner via Teams/email (no automated alert since Ariba was replaced), and the planner creates a new SB with the corrected quantity.</li><li>Only the mismatched line is cancelled — other lines on the same RC continue normally.</li><li>A new internal SAP report now flags cancelled lines, partially replacing Ariba's automatic notifications.</li></ul><div class="vol-row"><span style="min-width:140px">Total rework all causes</span><div class="vol-bar"><div class="vol-fill" style="width:25%;background:#dc2626"></div></div><span>~200–300/month</span></div><span class="tag alert">Policy constraint</span><span class="tag open">Policy review: allow buyer qty rounding within tolerance</span>`},
+  9:{title:"Step 09 — Order follow-up",body:`<p>Ediland (dedicated team member) performs daily cross-referencing of SBs vs SAP order tracking (screen ZTGL003). This covers the full vendor lead time period until the order arrives at GOL.</p><ul><li>Identifies cancellations, delivery delays, and unresolved migration errors.</li><li>Cancellations communicated by buyers via Teams or email with reason noted in the SAP RC text field.</li><li>A new custom SAP report (reference TBC, to be confirmed by Igor) consolidates monitoring and partially replaces Ariba's automated alerts.</li></ul>`},
+  e1:{title:"Error — Retroactive target date",body:`<p>Planner copies an existing SB and inadvertently leaves a past target date. SAP rejects migration.</p><p><b>Resolution:</b> Planner corrects the date and resubmits. Low individual volume but contributes to overall rework count.</p><p><b>Recommended fix:</b> Add a system-level date validation in AMOS 2015 to block past dates at the point of entry — this would prevent the error entirely rather than catching it after migration failure.</p><span class="tag ok">Preventable with AMOS validation</span>`},
+  e2:{title:"Error — Error 99 / Interface block (PN registration)",body:`<p>The PN exists in AMOS but has incomplete or missing master data in SAP. Most common cause: Engineering has not completed the fiscal/technical registration (NCM code, interaduaneira fields, technical attributes).</p><ul><li>Identified via SAP interface report — status shows "bloqueio interface AMOS" + PN code.</li><li>Resolution: immediate email to Engineering and/or Interaduaneira requesting correction. SB resubmitted once fixed.</li><li>A330 onboarding has significantly inflated this error type (new PNs being introduced at high volume).</li><li>When all fields seem correct but migration still fails: IT team (Israel) is contacted to investigate the SAP side.</li></ul><div class="vol-row"><span style="min-width:140px">Volume/month</span><div class="vol-bar"><div class="vol-fill" style="width:42%;background:#b45309"></div></div><span>~50–100 lines</span></div><span class="tag alert">Multi-team dependency: Engineering, Interaduaneira, IT</span><span class="tag open">Improvement: SAP PN check before SB submission</span>`},
+  e3:{title:"Error — 495-item migration backlog",body:`<p>As of Ediland's report of April 9, 2026, there are 495 open migration errors accumulated across prior months.</p><ul><li>AMOS vendor has not returned root cause analysis for all items.</li><li>Some items are from 2025 — an active force-task is underway to clear them.</li><li>A330 onboarding created a separate sub-backlog, tracked independently by the Delegado team.</li><li>Eduarda confirmed: "some causes are still mysterious — even the AMOS team doesn't fully understand why some SBs don't convert to RCs."</li></ul><div class="vol-row"><span style="min-width:140px">Open items</span><div class="vol-bar"><div class="vol-fill" style="width:90%;background:#dc2626"></div></div><span>495</span></div><span class="tag alert">Escalation needed to AMOS vendor</span>`},
+  e4:{title:"Error — Price divergence (buyer cancels RC)",body:`<p>Purchasing discovers that the market price differs significantly from the value entered by the planner in the SB (e.g. $100/unit entered vs $200/unit actual market price).</p><p>The buyer cancels the RC line and notifies the planner via Teams/email. The planner must evaluate whether the higher price is acceptable and, if so, re-raise the SB with an updated value. This restarts the full approval flow.</p><span class="tag alert">No automated alert to planner — manual communication only</span>`},
+  e5:{title:"Error — MOQ mismatch (requires new SB)",body:`<p>The supplier sells in packaging multiples (e.g. boxes of 86 units) that don't match the quantity in the SB (e.g. 70 units requested). Because the PO must exactly match the SB, the buyer cannot simply round up.</p><p>The buyer must cancel the affected RC line, notify the planner, and the planner creates a new SB with the correct rounded quantity. Other lines on the same RC continue normally.</p><p>Victor confirmed this is a significant source of rework. The root cause is the quantity-matching policy — a policy change allowing buyer rounding within a tolerance (e.g. up to nearest packaging unit) would eliminate most of these cases.</p><span class="tag alert">Policy-driven rework</span><span class="tag open">Policy review recommended as a priority improvement</span>`}
+};
+
+let activeId = null;
+function show(id) {
+  if (activeId) {
+    const prev = document.getElementById('s' + activeId) || document.getElementById('se' + activeId.toString().replace('e',''));
+    if (prev) prev.classList.remove('active');
+  }
+  const el = document.getElementById('s' + id) || document.getElementById('se' + id.toString().replace('e',''));
+  if (el) el.classList.add('active');
+  activeId = id;
+  const d = data[id];
+  if (!d) return;
+  document.getElementById('d-title').textContent = d.title;
+  document.getElementById('d-body').innerHTML = d.body;
+  const panel = document.getElementById('detail');
+  panel.classList.add('open');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closePanel() {
+  document.getElementById('detail').classList.remove('open');
+  if (activeId) {
+    const el = document.getElementById('s' + activeId) || document.getElementById('se' + activeId.toString().replace('e',''));
+    if (el) el.classList.remove('active');
+    activeId = null;
+  }
+}
+</script>
+</body>
+</html>
